@@ -45,4 +45,38 @@ time sudo mkosi --default /dev/null --distribution ubuntu --release cosmic --for
 sudo machinectl read-only Ubuntu-Cosmic-Base yes
 ```
 
+### Bionic
+
+Clone a version of the base image that’s specific to this release, then boot and enter it.
+(Ubuntu containers apparently don’t have working networking when not booted properly, so we can’t just use `systemd-nspawn --ephemeral Ubuntu-Bionic-Base`.)
+
+```sh
+sudo machinectl clone Ubuntu-Bionic-Base Ubuntu-Bionic-Corebird-1.7.4.2
+sudo machinectl start Ubuntu-Bionic-Corebird-1.7.4.2
+sudo machinectl shell Ubuntu-Bionic-Corebird-1.7.4.2
+```
+
+Set up working networking inside the container, which is complicated for some reason.
+
+```sh
+systemctl start systemd-networkd
+unlink /etc/resolv.conf
+printf '%s\n' 'nameserver 1.1.1.1' > /etc/resolv.conf
+```
+
+These commands run in the container; in addition to this, `systemd-networkd` needs to run outside as well.
+
+Some build setup.
+
+```sh
+cat >> /etc/apt/sources.list << 'EOF'
+deb-src http://archive.ubuntu.com/ubuntu bionic main
+
+deb http://archive.ubuntu.com/ubuntu bionic universe
+deb-src http://archive.ubuntu.com/ubuntu bionic universe
+EOF
+apt update
+apt build-dep corebird
+```
+
 To be continued…
