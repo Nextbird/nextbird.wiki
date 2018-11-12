@@ -77,6 +77,42 @@ deb-src http://archive.ubuntu.com/ubuntu bionic universe
 EOF
 apt update
 apt build-dep corebird
+apt install git wget
+```
+
+Set up the source code.
+
+```sh
+git clone https://github.com/lucaswerkmeister/corebird.git
+cd corebird
+wget http://archive.ubuntu.com/ubuntu/pool/universe/c/corebird/corebird_1.7.4-2.debian.tar.xz
+tar xf corebird_1.7.4-2.debian.tar.xz
+cat - debian/changelog > debian/changelog.new << EOF
+corebird (1.7.4.2-1) unstable; urgency=medium
+
+  * New upstream
+
+ -- Lucas Werkmeister <mail@lucaswerkmeister.de>  $(date -R)
+
+EOF
+mv debian/changelog.new debian/changelog
+printf '3.0 (native)' >| debian/source/format
+```
+
+Moment of truth: build the package:
+
+```sh
+dpkg-buildpackage --unsigned-source --unsigned-changes
+```
+
+If this works, there should now be a `../corebird_1.7.4.2-1_amd64.deb` file.
+(Debian likes to put build results in the parent directory, I’m not sure why.)
+Copy it out of the build machine.
+(We’re back in the host shell now.)
+
+```sh
+sudo machinectl copy-from Ubuntu-Bionic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-1_amd64.deb corebird_1.7.4.2-1_amd64.deb
+sudo chown $USER: corebird_1.7.4.2-1_amd64.deb
 ```
 
 To be continued…
