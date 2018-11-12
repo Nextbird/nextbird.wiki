@@ -111,8 +111,53 @@ Copy it out of the build machine.
 (We’re back in the host shell now.)
 
 ```sh
-sudo machinectl copy-from Ubuntu-Bionic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-1_amd64.deb corebird_1.7.4.2-1_amd64.deb
-sudo chown $USER: corebird_1.7.4.2-1_amd64.deb
+sudo machinectl copy-from Ubuntu-Bionic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-1_amd64.deb corebird_1.7.4.2-1_amd64_bionic.deb
+sudo chown $USER: corebird_1.7.4.2-1_amd64_bionic.deb
 ```
 
-To be continued…
+### Cosmic
+
+Same as Bionic, except updating the name everywhere.
+
+```sh
+sudo machinectl clone Ubuntu-Cosmic-Base Ubuntu-Cosmic-Corebird-1.7.4.2
+sudo machinectl start Ubuntu-Cosmic-Corebird-1.7.4.2
+sudo machinectl shell Ubuntu-Cosmic-Corebird-1.7.4.2
+
+systemctl start systemd-networkd
+unlink /etc/resolv.conf
+printf '%s\n' 'nameserver 1.1.1.1' > /etc/resolv.conf
+
+cat >> /etc/apt/sources.list << 'EOF'
+deb-src http://archive.ubuntu.com/ubuntu cosmic main
+
+deb http://archive.ubuntu.com/ubuntu cosmic universe
+deb-src http://archive.ubuntu.com/ubuntu cosmic universe
+EOF
+apt update
+apt build-dep corebird
+apt install git wget
+
+git clone https://github.com/lucaswerkmeister/corebird.git
+cd corebird
+wget http://archive.ubuntu.com/ubuntu/pool/universe/c/corebird/corebird_1.7.4-2.debian.tar.xz
+tar xf corebird_1.7.4-2.debian.tar.xz
+cat - debian/changelog > debian/changelog.new << EOF
+corebird (1.7.4.2-1) unstable; urgency=medium
+
+  * New upstream
+
+ -- Lucas Werkmeister <mail@lucaswerkmeister.de>  $(date -R)
+
+EOF
+mv debian/changelog.new debian/changelog
+printf '3.0 (native)' >| debian/source/format
+
+dpkg-buildpackage --unsigned-source --unsigned-changes
+exit
+
+sudo machinectl copy-from Ubuntu-Cosmic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-1_amd64.deb corebird_1.7.4.2-1_amd64_cosmic.deb
+sudo chown $USER: corebird_1.7.4.2-1_amd64_cosmic.deb
+```
+
+To be continued… Debian? Fedora?
