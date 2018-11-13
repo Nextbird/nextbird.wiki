@@ -160,4 +160,32 @@ sudo machinectl copy-from Ubuntu-Cosmic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-
 sudo chown $USER: corebird_1.7.4.2-1_amd64_cosmic.deb
 ```
 
+## Arch
+
+Arch’s `makepkg` *really* doesn’t want to run as root,
+so setting up a build container just makes things more painful than necessary
+because we’ll have to set up a non-root user in there.
+Instead, we do the build directly on the host system.
+
+```sh
+cd /tmp
+mkdir corebird-1.7.4.2-arch
+cd corebird-1.7.4.2-arch
+```
+
+Download the updated `PKGBUILD`.
+(The changes are substantial enough that I didn’t want to bother scripting them;
+this’ll probably end up on the AUR soon enough anyways.)
+
+```sh
+https://gist.githubusercontent.com/lucaswerkmeister/6a74cfaf7a4834ccb7554e6c6b516a0f/raw/c549e382b834bfdc9827111cd5c0bc9eb3237fbe/PKGBUILD
+```
+
+Build the package.
+
+```sh
+makepkg
+mv corebird-1.7.4.2-1-x86_64.pkg.tar.gz corebird-1.7.4.2-1-x86_64_arch.pkg.tar.gz
+```
+
 To be continued… Debian? Fedora?
