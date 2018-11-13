@@ -4,6 +4,9 @@ This is the process to create a new release.
 More or less.
 I’m still figuring things out, you know.
 
+All of this is happening on an Arch host system,
+but most of it should be possible on other distributions as well.
+
 ## Git release
 
 Update the version in the following files:
