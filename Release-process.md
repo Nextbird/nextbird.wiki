@@ -191,4 +191,69 @@ makepkg
 mv corebird-1.7.4.2-1-x86_64.pkg.tar.gz corebird-1.7.4.2-1-x86_64_arch.pkg.tar.gz
 ```
 
-To be continued… Debian? Fedora?
+## Debian Stretch package
+
+If you don’t have it yet, create the base image with the following commands:
+
+```sh
+time sudo mkosi --default /dev/null --distribution debian --release stretch --format subvolume --output /var/lib/machines/Debian-Stretch-Base --cache /var/cache/apt/archives/
+sudo machinectl read-only Debian-Stretch-Base yes
+```
+
+Clone a version of the base image that’s specific to this release, then boot and enter it.
+(`machinectl shell` isn’t working here, no idea why.)
+
+```sh
+sudo machinectl clone Debian-Stretch-Base Debian-Stretch-Corebird-1.7.4.2
+sudo machinectl start Debian-Stretch-Corebird-1.7.4.2
+sudo systemd-run -qt -M Debian-Stretch-Corebird-1.7.4.2 /bin/bash
+```
+
+Set up working networking inside the container (easier than in Ubuntu, apparently).
+
+```sh
+systemctl start systemd-networkd
+```
+
+Some build setup.
+
+```sh
+cat >> /etc/apt/sources.list << 'EOF'
+deb-src http://deb.debian.org/debian stretch main
+EOF
+apt update
+apt build-dep corebird
+apt install git wget
+```
+
+Set up the source code.
+
+```sh
+git clone https://github.com/lucaswerkmeister/corebird.git
+cd corebird
+wget http://deb.debian.org/debian/pool/main/c/corebird/corebird_1.7.4-2~bpo9+1.debian.tar.xz
+tar xf corebird_1.7.4-2~bpo9+1.debian.tar.xz
+cat - debian/changelog > debian/changelog.new << EOF
+corebird (1.7.4.2) unstable; urgency=medium
+
+  * New upstream
+
+ -- Lucas Werkmeister <mail@lucaswerkmeister.de>  $(date -R)
+
+EOF
+```
+
+Moment of truth: build the package:
+
+```sh
+dpkg-buildpackage --unsigned-source --unsigned-changes
+```
+
+If this works, there should now be a `../corebird_1.7.4.2_amd64.deb` file. (Debian likes to put build results in the parent directory, I’m not sure why.) Copy it out of the build machine. (We’re back in the host shell now.)
+
+```
+sudo machinectl copy-from Debian-Stretch-Corebird-1.7.4.2 /corebird_1.7.4.2_amd64.deb corebird_1.7.4.2_amd64_stretch.deb
+sudo chown $USER: corebird_1.7.4.2_amd64_stretch.deb
+```
+
+To be continued… Fedora?
