@@ -163,7 +163,7 @@ sudo machinectl copy-from Ubuntu-Cosmic-Corebird-1.7.4.2 /root/corebird_1.7.4.2-
 sudo chown $USER: corebird_1.7.4.2-1_amd64_cosmic.deb
 ```
 
-## Arch
+## Arch package
 
 Arch’s `makepkg` *really* doesn’t want to run as root,
 so setting up a build container just makes things more painful than necessary
